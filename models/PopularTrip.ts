@@ -5,28 +5,28 @@ export class PopularTrip extends Model {
   @PrimaryKey
   @Default(DataType.UUIDV4)
   @Column(DataType.UUID)
-  id!: string;
+  declare id: string;
 
   @AllowNull(false)
   @Column(DataType.STRING)
-  fromCity!: string;
+  declare fromCity: string;
 
   @AllowNull(false)
   @Column(DataType.STRING)
-  toCity!: string;
+  declare toCity: string;
 
   @AllowNull(false)
   @Column(DataType.FLOAT)
-  price!: number;
+  declare price: number;
 
   @Column(DataType.STRING)
-  vehicleImage?: string;
+  declare vehicleImage?: string;
 
   @Default(true)
   @Column(DataType.BOOLEAN)
-  isActive!: boolean;
+  declare isActive: boolean;
 
   @Default(0)
   @Column(DataType.INTEGER)
-  displayOrder!: number;
+  declare displayOrder: number;
 }

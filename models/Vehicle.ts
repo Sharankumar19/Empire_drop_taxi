@@ -5,49 +5,49 @@ export class Vehicle extends Model {
   @PrimaryKey
   @Default(DataType.UUIDV4)
   @Column(DataType.UUID)
-  id!: string;
+  declare id: string;
 
   @AllowNull(false)
   @Column(DataType.STRING)
-  name!: string;
+  declare name: string;
 
   @AllowNull(false)
   @Unique
   @Column(DataType.STRING)
-  slug!: string;
+  declare slug: string;
 
   @AllowNull(false)
   @Column(DataType.INTEGER)
-  seats!: number;
+  declare seats: number;
 
   @Default(2)
   @Column(DataType.INTEGER)
-  bags!: number;
+  declare bags: number;
 
   @Default(true)
   @Column(DataType.BOOLEAN)
-  ac!: boolean;
+  declare ac: boolean;
 
   @Column(DataType.STRING)
-  image?: string;
+  declare image?: string;
 
   @AllowNull(false)
   @Column(DataType.FLOAT)
-  ratePerKm!: number;
+  declare ratePerKm: number;
 
   @Default(250)
   @Column(DataType.INTEGER)
-  minKmPerDay!: number;
+  declare minKmPerDay: number;
 
   @Default(300)
   @Column(DataType.INTEGER)
-  driverBata!: number;
+  declare driverBata: number;
 
   @Default(25)
   @Column(DataType.INTEGER)
-  nightChargePercent!: number;
+  declare nightChargePercent: number;
 
   @Default(true)
   @Column(DataType.BOOLEAN)
-  isActive!: boolean;
+  declare isActive: boolean;
 }

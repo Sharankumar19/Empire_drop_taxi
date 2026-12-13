@@ -5,36 +5,36 @@ export class BlogPost extends Model {
   @PrimaryKey
   @Default(DataType.UUIDV4)
   @Column(DataType.UUID)
-  id!: string;
+  declare id: string;
 
   @AllowNull(false)
   @Column(DataType.STRING)
-  title!: string;
+  declare title: string;
 
   @AllowNull(false)
   @Unique
   @Column(DataType.STRING)
-  slug!: string;
+  declare slug: string;
 
   @Default("")
   @Column(DataType.TEXT)
-  excerpt!: string;
+  declare excerpt: string;
 
   @Default("")
   @Column(DataType.TEXT)
-  content!: string;
+  declare content: string;
 
   @Column(DataType.STRING)
-  cover?: string;
+  declare cover?: string;
 
   @Default([])
   @Column(DataType.JSON)
-  tags!: string[];
+  declare tags: string[];
 
   @Default(true)
   @Column(DataType.BOOLEAN)
-  published!: boolean;
+  declare published: boolean;
 
   @Column(DataType.JSON)
-  seo?: { title?: string; description?: string };
+  declare seo?: { title?: string; description?: string };
 }

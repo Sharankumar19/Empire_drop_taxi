@@ -5,21 +5,21 @@ export class Enquiry extends Model {
   @PrimaryKey
   @Default(DataType.UUIDV4)
   @Column(DataType.UUID)
-  id!: string;
+  declare id: string;
 
   @AllowNull(false)
   @Column(DataType.STRING)
-  name!: string;
+  declare name: string;
 
   @AllowNull(false)
   @Column(DataType.STRING)
-  phone!: string;
+  declare phone: string;
 
   @AllowNull(false)
   @Column(DataType.TEXT)
-  message!: string;
+  declare message: string;
 
   @Default("web")
   @Column(DataType.STRING)
-  source!: string;
+  declare source: string;
 }

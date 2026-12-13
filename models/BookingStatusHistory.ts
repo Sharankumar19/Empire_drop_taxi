@@ -6,20 +6,20 @@ export class BookingStatusHistory extends Model {
   @PrimaryKey
   @Default(DataType.UUIDV4)
   @Column(DataType.UUID)
-  id!: string;
+  declare id: string;
 
   @ForeignKey(() => Booking)
   @AllowNull(false)
   @Column(DataType.UUID)
-  bookingId!: string;
+  declare bookingId: string;
 
   @BelongsTo(() => Booking)
-  booking?: Booking;
+  declare booking?: Booking;
 
   @AllowNull(false)
   @Column(DataType.STRING)
-  status!: string;
+  declare status: string;
 
   @Column(DataType.TEXT)
-  note?: string;
+  declare note?: string;
 }

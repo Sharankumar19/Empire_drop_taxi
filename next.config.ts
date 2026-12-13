@@ -53,5 +53,5 @@ nextConfig.images = {
     { protocol: "https", hostname: "res.cloudinary.com" },
   ],
 };
-nextConfig.serverExternalPackages = ["mysql2", "sequelize", "sequelize-typescript", "pg-hstore", "reflect-metadata"];
+nextConfig.serverExternalPackages = ["mysql2", "pg", "pg-hstore", "sequelize", "sequelize-typescript", "reflect-metadata"];
 export default nextConfig;

@@ -1,6 +1,6 @@
 import "./load-env";
 import bcrypt from "bcryptjs";
-import { connectSequelize } from "../lib/db/sequelize";
+import { connectSequelize, getSequelize } from "../lib/db/sequelize";
 import { City, Vehicle, Route, Review, AdminUser, Setting, BlogPost, PopularTrip } from "../models";
 import { fleetVehicles } from "../lib/fleet";
 import { site } from "../lib/site";
@@ -74,7 +74,13 @@ async function main() {
   await connectSequelize();
   const reset = process.argv.includes("--reset");
   if (reset) {
-    await (await import("../lib/db/sequelize")).default.sync({ force: true });
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        "Refusing to run --reset in production: it would drop every table. " +
+          "Run the plain seed (pnpm db:seed:prod) instead.",
+      );
+    }
+    await getSequelize().sync({ force: true });
   }
 
   for (const c of cities) {
@@ -109,8 +115,31 @@ async function main() {
     });
   }
 
-  const passwordHash = await bcrypt.hash("admin123", 10);
-  await AdminUser.findOrCreate({ where: { email: "admin@empiredroptaxi.in" }, defaults: { email: "admin@empiredroptaxi.in", passwordHash, role: "admin" } });
+  const adminEmail = process.env.ADMIN_EMAIL?.trim() || "admin@empiredroptaxi.in";
+  const adminPassword = process.env.ADMIN_PASSWORD?.trim();
+  const existingAdmin = await AdminUser.findOne({ where: { email: adminEmail } });
+
+  if (!existingAdmin) {
+    if (!adminPassword) {
+      throw new Error(
+        `No admin user exists for ${adminEmail}. Set ADMIN_PASSWORD in the environment ` +
+          `(and optionally ADMIN_EMAIL) so the seed can create the first admin.`,
+      );
+    }
+    if (adminPassword.length < 8) {
+      throw new Error("ADMIN_PASSWORD must be at least 8 characters long.");
+    }
+    const passwordHash = await bcrypt.hash(adminPassword, 10);
+    await AdminUser.create({ email: adminEmail, passwordHash, role: "admin" });
+    console.log(`Created admin user ${adminEmail}.`);
+  } else if (adminPassword) {
+    // Explicitly requested password rotation.
+    const passwordHash = await bcrypt.hash(adminPassword, 10);
+    await existingAdmin.update({ passwordHash });
+    console.log(`Updated password for existing admin ${adminEmail}.`);
+  } else {
+    console.log(`Admin user ${adminEmail} already exists; leaving it unchanged.`);
+  }
 
   const settings = [
     { key: "phone", value: site.phoneDisplay || "" },
@@ -146,6 +175,7 @@ async function main() {
   }
 
   console.log("Seed complete");
+  await getSequelize().close();
   process.exit(0);
 }
 

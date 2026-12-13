@@ -224,7 +224,7 @@ export default function AdminRates() {
   }
 
   return (
-    <AdminShell title="Tariffs" description="Manage vehicle categories and per-kilometre pricing. Changes are stored in MySQL and used by booking/fare calculation.">
+    <AdminShell title="Tariffs" description="Manage vehicle categories and per-kilometre pricing. Changes are stored in the database and used by booking/fare calculation.">
       {notice && (
         <div className={`mb-4 rounded-xl border px-4 py-3 text-sm ${notice.type === "error" ? "border-red-200 bg-red-50 text-red-700" : "border-green-200 bg-green-50 text-green-700"}`}>
           {notice.text}

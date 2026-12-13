@@ -5,69 +5,69 @@ export class Route extends Model {
   @PrimaryKey
   @Default(DataType.UUIDV4)
   @Column(DataType.UUID)
-  id!: string;
+  declare id: string;
 
   @AllowNull(false)
   @Column(DataType.STRING)
-  from!: string;
+  declare from: string;
 
   @AllowNull(false)
   @Column(DataType.STRING)
-  to!: string;
+  declare to: string;
 
   @AllowNull(false)
   @Unique
   @Column(DataType.STRING)
-  slug!: string;
+  declare slug: string;
 
   @AllowNull(false)
   @Column(DataType.FLOAT)
-  distanceKm!: number;
+  declare distanceKm: number;
 
   @Default(0)
   @Column(DataType.INTEGER)
-  durationMin!: number;
+  declare durationMin: number;
 
   @Column(DataType.FLOAT)
-  fixedFare?: number;
+  declare fixedFare?: number;
 
   @Column(DataType.TEXT)
-  content?: string;
+  declare content?: string;
 
   @Default([])
   @Column(DataType.JSON)
-  faqs!: { q: string; a: string }[];
+  declare faqs: { q: string; a: string }[];
 
   @Column(DataType.JSON)
-  seo?: { title?: string; description?: string };
+  declare seo?: { title?: string; description?: string };
 
   @Default(true)
   @Column(DataType.BOOLEAN)
-  isActive!: boolean;
+  declare isActive: boolean;
 
   @Column(DataType.STRING)
-  metaTitle?: string;
+  declare metaTitle?: string;
 
   @Column(DataType.TEXT)
-  metaDescription?: string;
+  declare metaDescription?: string;
 
   @Column(DataType.STRING)
-  canonicalUrl?: string;
+  declare canonicalUrl?: string;
 
   @Column(DataType.STRING)
-  focusKeyword?: string;
+  declare focusKeyword?: string;
 
   @Column(DataType.TEXT)
-  seoContent?: string;
+  declare seoContent?: string;
 
   @Column(DataType.STRING)
-  ogImage?: string;
+  declare ogImage?: string;
 
   @Default(true)
   @Column(DataType.BOOLEAN)
-  isIndexable!: boolean;
+  declare isIndexable: boolean;
 
   @Default(true)
   @Column(DataType.BOOLEAN)
-  seoSchemaEnabled!: boolean;
+  declare seoSchemaEnabled: boolean;
 }

@@ -5,25 +5,25 @@ export class Review extends Model {
   @PrimaryKey
   @Default(DataType.UUIDV4)
   @Column(DataType.UUID)
-  id!: string;
+  declare id: string;
 
   @AllowNull(false)
   @Column(DataType.STRING)
-  name!: string;
+  declare name: string;
 
   @AllowNull(false)
   @Column(DataType.STRING)
-  city!: string;
+  declare city: string;
 
   @Default(5)
   @Column(DataType.INTEGER)
-  rating!: number;
+  declare rating: number;
 
   @AllowNull(false)
   @Column(DataType.TEXT)
-  text!: string;
+  declare text: string;
 
   @Default(true)
   @Column(DataType.BOOLEAN)
-  isApproved!: boolean;
+  declare isApproved: boolean;
 }

@@ -7,76 +7,76 @@ export class Booking extends Model {
   @PrimaryKey
   @Default(DataType.UUIDV4)
   @Column(DataType.UUID)
-  id!: string;
+  declare id: string;
 
   @AllowNull(false)
   @Unique
   @Column(DataType.STRING)
-  bookingId!: string;
+  declare bookingId: string;
 
   @AllowNull(false)
   @Column(DataType.STRING)
-  customerName!: string;
+  declare customerName: string;
 
   @AllowNull(false)
   @Column(DataType.STRING)
-  phone!: string;
+  declare phone: string;
 
   @Column(DataType.STRING)
-  email?: string;
+  declare email?: string;
 
   @Default("one-way")
   @Column(DataType.ENUM("one-way", "round-trip", "airport", "local"))
-  tripType!: string;
+  declare tripType: string;
 
   @AllowNull(false)
   @Column(DataType.JSON)
-  pickup!: { name: string; lat: number; lng: number };
+  declare pickup: { name: string; lat: number; lng: number };
 
   @AllowNull(false)
   @Column(DataType.JSON)
-  drop!: { name: string; lat: number; lng: number };
+  declare drop: { name: string; lat: number; lng: number };
 
   @AllowNull(false)
   @Column(DataType.DATE)
-  pickupDateTime!: Date;
+  declare pickupDateTime: Date;
 
   @Column(DataType.DATE)
-  returnDate?: Date;
+  declare returnDate?: Date;
 
   @Default(0)
   @Column(DataType.FLOAT)
-  distanceKm!: number;
+  declare distanceKm: number;
 
   @Default(0)
   @Column(DataType.INTEGER)
-  durationMin!: number;
+  declare durationMin: number;
 
   @ForeignKey(() => Vehicle)
   @Column(DataType.UUID)
-  vehicleId?: string;
+  declare vehicleId?: string;
 
   @BelongsTo(() => Vehicle)
-  vehicle?: Vehicle;
+  declare vehicle?: Vehicle;
 
   @Column(DataType.JSON)
-  fareBreakup!: { base: number; bata: number; night: number; toll: number; total: number; days?: number };
+  declare fareBreakup: { base: number; bata: number; night: number; toll: number; total: number; days?: number };
 
   @Default("pending")
   @Column(DataType.ENUM("pending", "confirmed", "assigned", "ongoing", "completed", "cancelled"))
-  status!: string;
+  declare status: string;
 
   @ForeignKey(() => Driver)
   @Column(DataType.UUID)
-  driverId?: string;
+  declare driverId?: string;
 
   @BelongsTo(() => Driver)
-  driver?: Driver;
+  declare driver?: Driver;
 
   @Column(DataType.TEXT)
-  notes?: string;
+  declare notes?: string;
 
   @Default("web")
   @Column(DataType.STRING)
-  source!: string;
+  declare source: string;
 }

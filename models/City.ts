@@ -5,59 +5,59 @@ export class City extends Model {
   @PrimaryKey
   @Default(DataType.UUIDV4)
   @Column(DataType.UUID)
-  id!: string;
+  declare id: string;
 
   @AllowNull(false)
   @Column(DataType.STRING)
-  name!: string;
+  declare name: string;
 
   @AllowNull(false)
   @Unique
   @Column(DataType.STRING)
-  slug!: string;
+  declare slug: string;
 
   @AllowNull(false)
   @Column(DataType.STRING)
-  state!: string;
-
-  @AllowNull(false)
-  @Column(DataType.FLOAT)
-  lat!: number;
+  declare state: string;
 
   @AllowNull(false)
   @Column(DataType.FLOAT)
-  lng!: number;
+  declare lat: number;
+
+  @AllowNull(false)
+  @Column(DataType.FLOAT)
+  declare lng: number;
 
   @Column(DataType.TEXT)
-  description?: string;
+  declare description?: string;
 
   @Default(true)
   @Column(DataType.BOOLEAN)
-  isActive!: boolean;
+  declare isActive: boolean;
 
   @Column(DataType.STRING)
-  metaTitle?: string;
+  declare metaTitle?: string;
 
   @Column(DataType.TEXT)
-  metaDescription?: string;
+  declare metaDescription?: string;
 
   @Column(DataType.STRING)
-  canonicalUrl?: string;
+  declare canonicalUrl?: string;
 
   @Column(DataType.STRING)
-  focusKeyword?: string;
+  declare focusKeyword?: string;
 
   @Column(DataType.TEXT)
-  seoContent?: string;
+  declare seoContent?: string;
 
   @Column(DataType.STRING)
-  ogImage?: string;
+  declare ogImage?: string;
 
   @Default(true)
   @Column(DataType.BOOLEAN)
-  isIndexable!: boolean;
+  declare isIndexable: boolean;
 
   @Default(true)
   @Column(DataType.BOOLEAN)
-  seoSchemaEnabled!: boolean;
+  declare seoSchemaEnabled: boolean;
 }

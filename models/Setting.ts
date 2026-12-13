@@ -5,13 +5,13 @@ export class Setting extends Model {
   @PrimaryKey
   @Default(DataType.UUIDV4)
   @Column(DataType.UUID)
-  id!: string;
+  declare id: string;
 
   @AllowNull(false)
   @Unique
   @Column(DataType.STRING)
-  key!: string;
+  declare key: string;
 
   @Column(DataType.JSON)
-  value?: unknown;
+  declare value?: unknown;
 }

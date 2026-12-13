@@ -1,5 +1,5 @@
 import { auth } from "@/auth";
-import { connectSequelize } from "@/lib/db/sequelize";
+import { connectSequelize, getDatabaseDialect } from "@/lib/db/sequelize";
 import { Booking } from "@/models/Booking";
 import { Vehicle } from "@/models/Vehicle";
 import { City } from "@/models/City";
@@ -20,9 +20,11 @@ export default async function AdminDashboard() {
 
   let recent: any[] = [];
   let dbError = false;
+  let dbLabel = "the database";
 
   try {
     await connectSequelize();
+    dbLabel = getDatabaseDialect() === "postgres" ? "PostgreSQL" : "MySQL";
     const [cities, routes, activeRoutes, vehicles, activeTariffs, pendingBookings] = await Promise.all([
       City.count(),
       Route.count(),
@@ -54,7 +56,7 @@ export default async function AdminDashboard() {
   return (
     <AdminShell
       title="Dashboard"
-      description={`Signed in as ${session?.user?.email ?? "admin"}. Live data from MySQL.`}
+      description={`Signed in as ${session?.user?.email ?? "admin"}. Live data from ${dbLabel}.`}
     >
       {dbError && (
         <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">

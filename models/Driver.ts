@@ -6,32 +6,32 @@ export class Driver extends Model {
   @PrimaryKey
   @Default(DataType.UUIDV4)
   @Column(DataType.UUID)
-  id!: string;
+  declare id: string;
 
   @AllowNull(false)
   @Column(DataType.STRING)
-  name!: string;
+  declare name: string;
 
   @AllowNull(false)
   @Column(DataType.STRING)
-  phone!: string;
+  declare phone: string;
 
   @AllowNull(false)
   @Column(DataType.STRING)
-  licenseNo!: string;
+  declare licenseNo: string;
 
   @AllowNull(false)
   @Column(DataType.STRING)
-  vehicleNo!: string;
+  declare vehicleNo: string;
 
   @ForeignKey(() => Vehicle)
   @Column(DataType.UUID)
-  vehicleId?: string;
+  declare vehicleId?: string;
 
   @BelongsTo(() => Vehicle)
-  vehicle?: Vehicle;
+  declare vehicle?: Vehicle;
 
   @Default("available")
   @Column(DataType.ENUM("available", "busy", "offline"))
-  status!: string;
+  declare status: string;
 }

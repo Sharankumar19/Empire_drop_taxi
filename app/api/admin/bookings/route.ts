@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
-import { connectSequelize } from "@/lib/db/sequelize";
+import { connectSequelize, getDatabaseDialect } from "@/lib/db/sequelize";
 import { Booking } from "@/models/Booking";
 import { Op } from "sequelize";
 
@@ -15,10 +15,13 @@ export async function GET(req: Request) {
   const where: any = {};
   if (status && status !== "all") where.status = status;
   if (q) {
+    // PostgreSQL LIKE is case-sensitive; ILIKE keeps the same search behaviour
+    // admins get on MySQL.
+    const like = getDatabaseDialect() === "postgres" ? Op.iLike : Op.like;
     where[Op.or] = [
-      { bookingId: { [Op.like]: `%${q}%` } },
-      { phone: { [Op.like]: `%${q}%` } },
-      { customerName: { [Op.like]: `%${q}%` } },
+      { bookingId: { [like]: `%${q}%` } },
+      { phone: { [like]: `%${q}%` } },
+      { customerName: { [like]: `%${q}%` } },
     ];
   }
   const bookings = await Booking.findAll({ where, order: [["createdAt", "DESC"]], limit: 200, raw: true });
