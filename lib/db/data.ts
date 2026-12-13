@@ -1,7 +1,7 @@
 import { connectSequelize } from "./sequelize";
 import { Vehicle, City, Route, Review, BlogPost, PopularTrip, HeroBanner } from "@/models";
 import { sortFleet } from "@/lib/fleet";
-import { fallbackVehicles, fallbackCities, fallbackRoutes, fallbackReviews, fallbackPopularTrips } from "@/lib/data/fallback";
+import { fallbackVehicles, fallbackCities, fallbackRoutes, fallbackReviews, fallbackPopularTrips, fallbackHeroBanners } from "@/lib/data/fallback";
 
 async function safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
   try {
@@ -97,6 +97,6 @@ export async function getHeroBanners() {
       order: [["displayOrder", "ASC"], ["createdAt", "DESC"]],
       raw: true,
     });
-    return banners;
-  }, [] as any[]);
+    return banners.length ? banners : fallbackHeroBanners;
+  }, fallbackHeroBanners);
 }

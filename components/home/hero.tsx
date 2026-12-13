@@ -19,6 +19,52 @@ const trust = ["One-way pricing", "Verified drivers", "Pay after the trip", "24Ã
 const titleCase = (value: string) => String(value).replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 const EASE = [0.22, 1, 0.36, 1] as const;
 const AUTO_MS = 5000;
+const FALLBACK_BANNER_IMAGE = "/images/destinations/chennai.jpg";
+
+/**
+ * Banner records may come from the database or the admin panel. Normalise
+ * filesystem-style references (`public/images/...`) into the public URL format
+ * Next.js expects (`/images/...`).
+ */
+function normaliseImageSrc(value?: string) {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  if (/^[a-z][a-z0-9+.-]*:/i.test(raw) || raw.startsWith("//")) return raw;
+  let path = raw.replace(/\\/g, "/");
+  const publicIndex = path.lastIndexOf("/public/");
+  if (publicIndex >= 0) path = path.slice(publicIndex + "/public/".length);
+  else if (path.startsWith("public/")) path = path.slice("public/".length);
+  return path.startsWith("/") ? path : `/${path}`;
+}
+
+function HeroBannerImage({ src, alt, priority }: { src: string; alt: string; priority?: boolean }) {
+  const [currentSrc, setCurrentSrc] = useState(src);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setCurrentSrc(src);
+    setFailed(false);
+  }, [src]);
+
+  if (!currentSrc || failed) {
+    return <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(120deg,#F7F7F5_0%,#F0F1F2_45%,#FFF6D6_100%)]" />;
+  }
+
+  return (
+    <Image
+      src={currentSrc}
+      alt={alt}
+      fill
+      priority={priority}
+      sizes="100vw"
+      className="object-cover object-center"
+      onError={() => {
+        if (currentSrc !== FALLBACK_BANNER_IMAGE) setCurrentSrc(FALLBACK_BANNER_IMAGE);
+        else setFailed(true);
+      }}
+    />
+  );
+}
 
 function safeHref(value?: string) {
   const v = String(value || "").trim();
@@ -30,7 +76,14 @@ function safeHref(value?: string) {
 export function Hero({ routes = [], banners = [] }: { routes?: RouteLink[]; banners?: HeroBannerSummary[] }) {
   const quickRoutes = routes.slice(0, 4);
   const reduce = useReducedMotion();
-  const slides = banners.filter((b) => b && b.isActive !== false && b.desktopImage);
+  const slides = banners
+    .filter((b) => b && b.isActive !== false)
+    .map((b) => ({
+      ...b,
+      desktopImage: normaliseImageSrc(b.desktopImage),
+      mobileImage: normaliseImageSrc(b.mobileImage),
+    }))
+    .filter((b) => b.desktopImage);
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [paused, setPaused] = useState(false);
@@ -151,28 +204,16 @@ export function Hero({ routes = [], banners = [] }: { routes?: RouteLink[]; bann
               transition={{ duration: reduce ? 0 : 0.7, ease: [0.22, 1, 0.36, 1] }}
               className="absolute inset-0"
             >
-              {/* Desktop image */}
+              {/* Desktop image (also used on mobile when no mobile variant exists) */}
               <div className={`absolute inset-0 ${slide.mobileImage ? "hidden lg:block" : ""}`}>
-                <Image
-                  src={slide.desktopImage}
-                  alt={slide.title}
-                  fill
-                  priority={safeIndex === 0}
-                  sizes="100vw"
-                  className="object-cover object-center"
-                />
+                <HeroBannerImage src={slide.desktopImage} alt={slide.title} priority={safeIndex === 0} />
               </div>
-              {/* Mobile image (falls back to desktop) */}
-              <div className={`absolute inset-0 ${slide.mobileImage ? "lg:hidden" : "lg:hidden"}`}>
-                <Image
-                  src={slide.mobileImage || slide.desktopImage}
-                  alt={slide.title}
-                  fill
-                  priority={safeIndex === 0}
-                  sizes="100vw"
-                  className="object-cover object-center"
-                />
-              </div>
+              {/* Mobile image */}
+              {slide.mobileImage ? (
+                <div className="absolute inset-0 lg:hidden">
+                  <HeroBannerImage src={slide.mobileImage} alt={slide.title} priority={safeIndex === 0} />
+                </div>
+              ) : null}
             </motion.div>
           </AnimatePresence>
         ) : (

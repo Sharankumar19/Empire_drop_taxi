@@ -47,3 +47,59 @@ export const fallbackPopularTrips = [
     displayOrder: 1,
   },
 ];
+
+// Used when the database is empty or unreachable so the hero carousel never
+// collapses into the plain gradient. Every path points at an existing asset in
+// public/images/destinations.
+export const fallbackHeroBanners = [
+  {
+    id: "fallback-hero-chennai-egmore",
+    title: "CHENNAI TO ANY DESTINATION",
+    subtitle: "Explore Chennai with comfortable and reliable taxi services from Egmore and city landmarks.",
+    desktopImage: "/images/destinations/chennai-egmore.jpg",
+    buttonText: "Book Now",
+    buttonLink: "/booking",
+    displayOrder: 0,
+    isActive: true,
+  },
+  {
+    id: "fallback-hero-pondicherry",
+    title: "DISCOVER PONDICHERRY",
+    subtitle: "Experience the beauty of Auroville and Pondicherry with safe, on-time cab rides.",
+    desktopImage: "/images/destinations/auroville-matrimandir.jpg",
+    buttonText: "Book Now",
+    buttonLink: "/booking",
+    displayOrder: 1,
+    isActive: true,
+  },
+  {
+    id: "fallback-hero-neyveli",
+    title: "TRAVEL TO NEYVELI",
+    subtitle: "Easy and comfortable taxi services to Neyveli and NLC.",
+    desktopImage: "/images/destinations/neyveli-nlc.jpg",
+    buttonText: "Book Now",
+    buttonLink: "/booking",
+    displayOrder: 2,
+    isActive: true,
+  },
+  {
+    id: "fallback-hero-white-town",
+    title: "WHITE TOWN & PROMENADE BEACH",
+    subtitle: "Enjoy smooth one-way cab rides to Pondicherry's iconic coastal streets.",
+    desktopImage: "/images/destinations/pondicherry-white-town.jpg",
+    buttonText: "Book Now",
+    buttonLink: "/booking",
+    displayOrder: 3,
+    isActive: true,
+  },
+  {
+    id: "fallback-hero-chennai",
+    title: "CHENNAI CITY LANDMARK RIDES",
+    subtitle: "Book trusted outstation and city taxi services across Tamil Nadu.",
+    desktopImage: "/images/destinations/chennai.jpg",
+    buttonText: "Book Now",
+    buttonLink: "/booking",
+    displayOrder: 4,
+    isActive: true,
+  },
+];
