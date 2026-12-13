@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -11,7 +11,13 @@ import {
   Snowflake,
   Users,
 } from "lucide-react";
-import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from "framer-motion";
 import { cn } from "@/lib/utils";
 import {
   fleetCategory,
@@ -33,18 +39,97 @@ export interface FleetVehicle {
 }
 
 const inr = (value: number) => `₹${Number(value).toLocaleString("en-IN")}`;
+const AUTO_MS = 5000;
+const RESUME_MS = 8000;
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function FleetShowcase({ vehicles }: { vehicles: FleetVehicle[] }) {
   const [selectedId, setSelectedId] = useState(vehicles[0]?.id ?? "");
+  const [paused, setPaused] = useState(false);
   const selected =
     vehicles.find((vehicle) => vehicle.id === selectedId) ?? vehicles[0];
   const reduce = useReducedMotion();
   const dragStart = useRef<{ x: number; y: number } | null>(null);
+  const hoveringRef = useRef(false);
+  const focusWithinRef = useRef(false);
+  const resumeTimer = useRef<number | null>(null);
 
   const rotateY = useMotionValue(0);
   const rotateX = useMotionValue(0);
   const springY = useSpring(rotateY, { stiffness: 160, damping: 18 });
   const springX = useSpring(rotateX, { stiffness: 160, damping: 18 });
+
+  useEffect(() => {
+    return () => {
+      if (resumeTimer.current !== null) {
+        window.clearTimeout(resumeTimer.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (paused || vehicles.length <= 1) return;
+
+    const interval = window.setInterval(() => {
+      setSelectedId((current) => {
+        const currentIndex = vehicles.findIndex(
+          (vehicle) => vehicle.id === current
+        );
+        return vehicles[(currentIndex + 1) % vehicles.length].id;
+      });
+    }, AUTO_MS);
+
+    return () => window.clearInterval(interval);
+  }, [paused, vehicles]);
+
+  function clearResumeTimer() {
+    if (resumeTimer.current !== null) {
+      window.clearTimeout(resumeTimer.current);
+      resumeTimer.current = null;
+    }
+  }
+
+  function pauseBriefly() {
+    setPaused(true);
+    clearResumeTimer();
+    resumeTimer.current = window.setTimeout(() => {
+      resumeTimer.current = null;
+      if (!hoveringRef.current && !focusWithinRef.current) setPaused(false);
+    }, RESUME_MS);
+  }
+
+  function selectVehicle(id: string) {
+    setSelectedId(id);
+    pauseBriefly();
+  }
+
+  function onMouseEnter() {
+    if (vehicles.length <= 1) return;
+    hoveringRef.current = true;
+    clearResumeTimer();
+    setPaused(true);
+  }
+
+  function onMouseLeave() {
+    if (vehicles.length <= 1) return;
+    hoveringRef.current = false;
+    if (!focusWithinRef.current) setPaused(false);
+  }
+
+  function onFocusCapture() {
+    if (vehicles.length <= 1) return;
+    focusWithinRef.current = true;
+    clearResumeTimer();
+    setPaused(true);
+  }
+
+  function onBlurCapture(event: React.FocusEvent<HTMLDivElement>) {
+    if (vehicles.length <= 1) return;
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      focusWithinRef.current = false;
+      if (!hoveringRef.current) setPaused(false);
+    }
+  }
 
   if (!selected) return null;
 
@@ -69,7 +154,13 @@ export function FleetShowcase({ vehicles }: { vehicles: FleetVehicle[] }) {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.04fr_0.96fr] lg:gap-12">
+    <div
+      className="grid gap-8 lg:grid-cols-[1.04fr_0.96fr] lg:gap-12"
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+      onFocusCapture={onFocusCapture}
+      onBlurCapture={onBlurCapture}
+    >
       <div className="lg:sticky lg:top-28 lg:self-start">
         <div
           onPointerDown={onPointerDown}
@@ -96,18 +187,28 @@ export function FleetShowcase({ vehicles }: { vehicles: FleetVehicle[] }) {
               }
               className="relative aspect-[7/4] w-full max-w-[40rem] will-change-transform"
             >
-              <Image
-                key={selected.id}
-                src={
-                  selected.image ||
-                  vehicleImage(selected.slug, selected.name)
-                }
-                alt={`${selected.name} available for one-way booking`}
-                fill
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-contain drop-shadow-[0_28px_28px_rgba(0,0,0,0.18)]"
-                priority={false}
-              />
+              <AnimatePresence initial={false}>
+                <motion.div
+                  key={selected.id}
+                  initial={reduce ? false : { opacity: 0, scale: 0.97 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.03 }}
+                  transition={{ duration: reduce ? 0 : 0.55, ease: EASE }}
+                  className="absolute inset-0"
+                >
+                  <Image
+                    src={
+                      selected.image ||
+                      vehicleImage(selected.slug, selected.name)
+                    }
+                    alt={`${selected.name} available for one-way booking`}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="object-contain drop-shadow-[0_28px_28px_rgba(0,0,0,0.18)]"
+                    priority={false}
+                  />
+                </motion.div>
+              </AnimatePresence>
             </motion.div>
 
             <div className="absolute bottom-4 left-4 hidden items-center gap-2 border border-black/10 bg-white/90 px-2.5 py-1.5 text-[0.58rem] font-bold uppercase tracking-[0.13em] text-muted-foreground backdrop-blur-sm md:bottom-5 md:left-5 md:flex">
@@ -154,7 +255,7 @@ export function FleetShowcase({ vehicles }: { vehicles: FleetVehicle[] }) {
                 key={vehicle.id}
                 type="button"
                 aria-pressed={active}
-                onClick={() => setSelectedId(vehicle.id)}
+                onClick={() => selectVehicle(vehicle.id)}
                 className={cn(
                   "group grid w-full grid-cols-[auto_1fr_auto] items-center gap-4 border-b border-border py-4 text-left transition-colors md:py-5",
                   active ? "bg-white pl-4" : "hover:bg-white/70"
